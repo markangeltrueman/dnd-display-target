@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>D&D Dungeon Master Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@600;700&family=Segoe+UI&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-dark: #0d0a08;
+            --card-bg: #1a1410;
+            --card-border: #4a3828;
+            --gold-accent: #d4af37;
+            --gold-hover: #f3e5ab;
+            --crimson: #7a1515;
+            --crimson-hover: #a31c1c;
+            --emerald: #1c5e3b;
+            --emerald-hover: #278553;
+            --text-light: #e8d8c8;
+            --text-muted: #a08c78;
+        }
+
+        body { 
+            font-family: 'Segoe UI', system-ui, sans-serif; 
+            background: var(--bg-dark); 
+            background-image: radial-gradient(circle at center, #1f1712 0%, #0d0a08 100%);
+            color: var(--text-light); 
+            padding: 20px; 
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        h1 { 
+            font-family: 'Cinzel Decorative', serif; 
+            color: var(--gold-accent); 
+            text-align: center;
+            margin-bottom: 25px;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.8), 0 0 12px rgba(212, 175, 55, 0.3);
+            letter-spacing: 1px;
+        }
+
+        h2, h3 { 
+            font-family: 'Cinzel', serif; 
+            color: var(--gold-accent); 
+            margin-top: 0; 
+            border-bottom: 1px solid var(--card-border); 
+            padding-bottom: 8px; 
+            letter-spacing: 0.5px;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 20px;
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 18px;
+            border-radius: 6px;
+            border: 1px solid var(--card-border);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.6), inset 0 0 10px rgba(0,0,0,0.5);
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            font-family: 'Cinzel', serif;
+            font-weight: 600;
+            background: #281d16;
+            color: var(--gold-accent);
+            border: 1px solid var(--gold-accent);
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            margin-top: 8px;
+            width: 100%;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn:hover { 
+            background: var(--gold-accent); 
+            color: #0d0a08; 
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+        }
+
+        .btn-activate-all {
+            background: var(--crimson);
+            color: #fce7f3;
+            border: 1px solid var(--gold-accent);
+            font-size: 15px;
+            padding: 14px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(122, 21, 21, 0.6);
+        }
+
+        .btn-activate-all:hover {
+            background: var(--crimson-hover);
+            color: #fff;
+            box-shadow: 0 0 15px rgba(163, 28, 28, 0.8), 0 0 8px rgba(212, 175, 55, 0.5);
+        }
+
+        .btn-sfx {
+            background: #240c0c;
+            border-color: var(--crimson);
+            color: #f87171;
+        }
+
+        .btn-sfx:hover {
+            background: var(--crimson);
+            color: #fff;
+        }
+
+        .scene-item {
+            padding: 12px;
+            background: #120e0b;
+            border-radius: 4px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            font-family: 'Cinzel', serif;
+            transition: all 0.2s ease;
+        }
+
+        .scene-item:hover {
+            border-color: var(--card-border);
+            background: #1c1510;
+        }
+
+        .scene-item.active {
+            border-color: var(--gold-accent);
+            background: #2d2117;
+            box-shadow: inset 3px 0 0 var(--gold-accent);
+        }
+
+        .media-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .volume-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #110d0a;
+            padding: 10px 14px;
+            border-radius: 4px;
+            border: 1px solid var(--card-border);
+        }
+
+        .volume-control.master {
+            grid-column: 1 / -1;
+            border-color: var(--gold-accent);
+            background: #18120d;
+        }
+
+        .volume-control label {
+            font-family: 'Cinzel', serif;
+            font-size: 0.85em;
+            color: var(--text-muted);
+            min-width: 140px;
+            white-space: nowrap;
+        }
+
+        .volume-control.master label {
+            color: var(--gold-accent);
+            font-weight: bold;
+        }
+
+        input[type="text"] {
+            padding: 6px 10px;
+            background: #110d0a;
+            border: 1px solid var(--card-border);
+            color: var(--text-light);
+            border-radius: 4px;
+            outline: none;
+            box-sizing: border-box;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--gold-accent);
+        }
+
+        input[type="range"] {
+            accent-color: var(--gold-accent);
+            width: 100%;
+            cursor: pointer;
+        }
+
+        .ip-save-indicator {
+            font-size: 0.75em;
+            color: #4ade80;
+            margin-top: 4px;
+            height: 14px;
+            transition: opacity 0.3s ease;
+        }
+
+        .lighting-preview {
+            margin-top: 15px;
+            padding: 12px;
+            background: #110d0a;
+            border: 1px solid var(--card-border);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .lighting-preview-glow {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(255, 120, 20, 0.8);
+            box-shadow: 0 0 15px rgba(255, 120, 20, 0.8), 0 0 30px rgba(255, 120, 20, 0.4);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+        }
+
+        .lighting-preview-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .lighting-title {
+            font-family: 'Cinzel', serif;
+            font-size: 0.85em;
+            color: var(--text-light);
+        }
+
+        .lighting-values {
+            font-size: 0.75em;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .shelly-toggle-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 12px;
+            padding: 8px 10px;
+            background: #110d0a;
+            border: 1px solid var(--card-border);
+            border-radius: 4px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 38px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #332820;
+            transition: .3s;
+            border-radius: 20px;
+            border: 1px solid var(--card-border);
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 14px;
+            width: 14px;
+            left: 2px;
+            bottom: 2px;
+            background-color: var(--text-muted);
+            transition: .3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background-color: var(--emerald);
+            border-color: #4ade80;
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(18px);
+            background-color: #fff;
+        }
+
+        .toggle-label {
+            font-size: 0.8em;
+            font-family: 'Cinzel', serif;
+            color: var(--text-light);
+        }
+
+        .toggle-label.disabled {
+            color: #f87171;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🐉 Dungeon Master Control Console 🐉</h1>
+
+    <div class="layout">
+        <!-- Sidebar -->
+        <div>
+            <div class="card">
+                <h2>Shelly Lighting Controller</h2>
+                <label style="font-size:0.8em; color:var(--text-muted);">Shelly RGBW2 IP Address</label>
+                <input type="text" id="shellyIpInput" style="width:100%; margin-top:4px;" placeholder="192.168.1.100" onchange="saveShellyIp(this.value)">
+                <div id="ipSaveStatus" class="ip-save-indicator"></div>
+
+                <!-- Master Shelly Output Toggle -->
+                <div class="shelly-toggle-container">
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="shellyEnableToggle" checked onchange="toggleShellyOutput(this.checked)">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <span id="shellyToggleLabel" class="toggle-label">Shelly Output Active</span>
+                </div>
+
+                <!-- Active Lighting Preview -->
+                <div id="lightingPreviewCard" class="lighting-preview">
+                    <div class="lighting-preview-glow" id="lightingGlow"></div>
+                    <div class="lighting-preview-info">
+                        <span class="lighting-title">Active Light Atmosphere</span>
+                        <span class="lighting-values" id="lightingValuesText">RGBW: 255, 120, 20, 0 | 80%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Campaign Scenes</h2>
+                <div id="sceneList"></div>
+            </div>
+        </div>
+
+        <!-- Main Panel -->
+        <div>
+            <div class="card" id="controlPanel" style="display: none;">
+                <h2>Active Scene: <span id="currentSceneTitle" style="color: #fff;">None Selected</span></h2>
+                
+                <button class="btn btn-activate-all" id="activateSceneBtn" onclick="activateEntireScene()">
+                    ⚡ Activate Full Scene (With Lighting)
+                </button>
+
+                <!-- Promoted Sound Effects Section for Quick Access -->
+                <h3 style="margin-bottom: 12px;">Sound Effects</h3>
+                <div id="topSfxContainer" class="media-grid" style="margin-bottom: 25px;"></div>
+
+                <h3>Room Backgrounds</h3>
+                <div id="roomContainer" class="media-grid"></div>
+
+                <h3 style="margin-top: 25px;">Background Music</h3>
+                <div id="musicContainer" class="media-grid"></div>
+                
+                <div class="volume-control" style="margin-top: 10px;">
+                    <label>Music Volume</label>
+                    <input type="range" id="musicVolume" min="0" max="1" step="0.05" value="0.8" oninput="updateVolume('music', this.value)">
+                </div>
+
+                <h3 style="margin-top: 25px;">Atmospheric Audio</h3>
+                <div id="audioContainer" class="media-grid"></div>
+
+                <div class="volume-control" style="margin-top: 10px;">
+                    <label>Atmosphere Volume</label>
+                    <input type="range" id="ambientVolume" min="0" max="1" step="0.05" value="0.8" oninput="updateVolume('ambient', this.value)">
+                </div>
+
+                <h3 style="margin-top: 25px;">Master Audio Control</h3>
+                <div class="volume-control master">
+                    <label>Master Volume</label>
+                    <input type="range" id="masterVolume" min="0" max="1" step="0.05" value="0.8" oninput="updateVolume('master', this.value)">
+                </div>
+
+                <h3 style="margin-top: 25px;">Window Visuals</h3>
+                <div id="visualContainer" class="media-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let scenes = [];
+        let activeScene = null;
+        let ws = null;
+        let currentShellyIp = "192.168.1.100";
+
+        function connectWebSocket() {
+            ws = new WebSocket('ws://127.0.0.1:8083');
+            ws.onopen = () => console.log("Connected to WebSocket Server");
+            ws.onerror = (err) => console.error("WebSocket Error:", err);
+        }
+
+        function sendCommand(command) {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify(command));
+            } else {
+                console.log("Simulating WS Command:", command);
+            }
+        }
+
+        async function loadScenes() {
+            try {
+                const res = await fetch('scenes.json');
+                if (res.ok) {
+                    const data = await res.json();
+                    
+                    if (Array.isArray(data)) {
+                        scenes = data;
+                        currentShellyIp = localStorage.getItem('shelly_ip') || "192.168.1.100";
+                    } else {
+                        scenes = data.scenes || [];
+                        currentShellyIp = data.shellyIp || localStorage.getItem('shelly_ip') || "192.168.1.100";
+                    }
+
+                    document.getElementById('shellyIpInput').value = currentShellyIp;
+                    localStorage.setItem('shelly_ip', currentShellyIp);
+
+                    scenes.forEach(s => {
+                        if (!s.music) s.music = [];
+                        if (!s.rooms) s.rooms = [];
+                        if (!s.audio) s.audio = [];
+                        if (!s.visuals) s.visuals = [];
+                        if (!s.sfx) s.sfx = [];
+                        if (!s.lighting) {
+                            s.lighting = { enabled: true, red: 255, green: 120, blue: 20, white: 0, gain: 80, effect: 0 };
+                        } else if (s.lighting.enabled === undefined) {
+                            s.lighting.enabled = true;
+                        }
+
+                        ['music', 'rooms', 'audio', 'visuals', 'sfx'].forEach(cat => {
+                            if (Array.isArray(s[cat])) {
+                                s[cat].forEach(item => {
+                                    if (item.url) item.url = item.url.replace(/\\/g, '');
+                                });
+                            }
+                        });
+                    });
+
+                    renderSceneList();
+                    if (scenes.length > 0) selectScene(scenes[0].id);
+                }
+            } catch (e) {
+                console.error("Could not load scenes.json", e);
+            }
+        }
+
+        async function saveShellyIp(newIp) {
+            currentShellyIp = newIp.trim();
+            localStorage.setItem('shelly_ip', currentShellyIp);
+
+            const statusEl = document.getElementById('ipSaveStatus');
+            statusEl.textContent = 'Saving IP...';
+            statusEl.style.opacity = '1';
+
+            try {
+                const payload = {
+                    shellyIp: currentShellyIp,
+                    scenes: scenes
+                };
+
+                const res = await fetch('save_scenes.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (res.ok) {
+                    statusEl.textContent = '✓ IP Saved to scenes.json';
+                    setTimeout(() => { statusEl.style.opacity = '0'; }, 2000);
+                } else {
+                    statusEl.textContent = 'Saved locally';
+                }
+            } catch (e) {
+                statusEl.textContent = 'Saved locally';
+            }
+        }
+
+        function renderSceneList() {
+            const container = document.getElementById('sceneList');
+            container.innerHTML = '';
+
+            scenes.forEach(scene => {
+                const div = document.createElement('div');
+                div.className = `scene-item ${activeScene && activeScene.id === scene.id ? 'active' : ''}`;
+                div.textContent = scene.title || 'Untitled Scene';
+                div.onclick = () => selectScene(scene.id);
+                container.appendChild(div);
+            });
+        }
+
+        function selectScene(sceneId) {
+            activeScene = scenes.find(s => s.id === sceneId);
+            renderSceneList();
+            renderControls();
+        }
+
+        function updateLightingPreview(lighting) {
+            const glowEl = document.getElementById('lightingGlow');
+            const textEl = document.getElementById('lightingValuesText');
+
+            if (!lighting || lighting.enabled === false) {
+                glowEl.style.background = '#222';
+                glowEl.style.boxShadow = 'none';
+                glowEl.style.borderColor = '#444';
+                textEl.textContent = 'Lights OFF / Disabled';
+                return;
+            }
+
+            const r = lighting.red || 0;
+            const g = lighting.green || 0;
+            const b = lighting.blue || 0;
+            const w = lighting.white || 0;
+            const gain = lighting.gain !== undefined ? lighting.gain : 100;
+
+            const finalR = Math.min(255, Math.round(r + (w * 0.5)));
+            const finalG = Math.min(255, Math.round(g + (w * 0.5)));
+            const finalB = Math.min(255, Math.round(b + (w * 0.5)));
+            
+            const alpha = (gain / 100).toFixed(2);
+            const colorString = `rgba(${finalR}, ${finalG}, ${finalB}, ${alpha})`;
+
+            glowEl.style.background = colorString;
+            glowEl.style.boxShadow = `0 0 15px ${colorString}, 0 0 30px ${colorString}`;
+            glowEl.style.borderColor = `rgba(255, 255, 255, ${Math.max(0.3, alpha)})`;
+
+            textEl.textContent = `RGBW: ${r}, ${g}, ${b}, ${w} | Brightness: ${gain}%`;
+        }
+
+        function renderControls() {
+            if (!activeScene) return;
+
+            document.getElementById('controlPanel').style.display = 'block';
+            document.getElementById('currentSceneTitle').textContent = activeScene.title;
+
+            updateLightingPreview(activeScene.lighting);
+
+            renderMediaGroup('topSfxContainer', activeScene.sfx, 'PLAY_SFX');
+            renderMediaGroup('roomContainer', activeScene.rooms, 'CHANGE_ROOM');
+            renderMediaGroup('musicContainer', activeScene.music, 'CHANGE_MUSIC');
+            renderMediaGroup('audioContainer', activeScene.audio, 'CHANGE_AUDIO');
+            renderMediaGroup('visualContainer', activeScene.visuals, 'CHANGE_VIDEO');
+        }
+
+        function renderMediaGroup(containerId, items, commandType) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+
+            if (!items || items.length === 0) {
+                container.innerHTML = `<p style="color:var(--text-muted); font-style:italic; grid-column: 1/-1;">No elements configured.</p>`;
+                return;
+            }
+
+            items.forEach(item => {
+                const btn = document.createElement('button');
+                btn.className = `btn ${commandType === 'PLAY_SFX' ? 'btn-sfx' : ''}`;
+                btn.textContent = item.name;
+                btn.onclick = () => sendCommand({ type: commandType, url: item.url, volume: item.volume });
+                container.appendChild(btn);
+            });
+        }
+
+        let shellyEnabled = localStorage.getItem('shelly_enabled') !== 'false';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const toggle = document.getElementById('shellyEnableToggle');
+            if (toggle) {
+                toggle.checked = shellyEnabled;
+                updateToggleLabel(shellyEnabled);
+            }
+        });
+
+        function toggleShellyOutput(isEnabled) {
+            shellyEnabled = isEnabled;
+            localStorage.setItem('shelly_enabled', isEnabled);
+            updateToggleLabel(isEnabled);
+        }
+
+        function updateToggleLabel(isEnabled) {
+            const label = document.getElementById('shellyToggleLabel');
+            if (isEnabled) {
+                label.textContent = "Shelly Output Active";
+                label.classList.remove('disabled');
+            } else {
+                label.textContent = "Shelly Output Muted";
+                label.classList.add('disabled');
+            }
+        }
+
+        function sendShellyLighting(lighting) {
+            if (!lighting) return;
+
+            if (!shellyEnabled) {
+                console.log("Shelly output is muted. Command skipped:", lighting);
+                return;
+            }
+
+            const shellyIp = document.getElementById('shellyIpInput').value.trim() || currentShellyIp;
+            if (!shellyIp) return;
+
+            if (lighting.enabled === false) {
+                fetch(`http://${shellyIp}/color/0?turn=off`, { mode: 'no-cors' })
+                    .catch(err => console.error("Shelly Turn Off Command Failed:", err));
+                return;
+            }
+
+            const params = new URLSearchParams({
+                turn: 'on',
+                red: lighting.red || 0,
+                green: lighting.green || 0,
+                blue: lighting.blue || 0,
+                white: lighting.white || 0,
+                gain: lighting.gain !== undefined ? lighting.gain : 100,
+                effect: lighting.effect || 0
+            });
+
+            fetch(`http://${shellyIp}/color/0?${params.toString()}`, { mode: 'no-cors' })
+                .catch(err => console.error("Shelly HTTP Command Failed:", err));
+        }
+
+        // Updated to trigger LOAD_SCENE over WebSockets alongside HTTP lighting execution
+        function activateEntireScene() {
+            if (!activeScene) return;
+
+            // Send hardware HTTP command to Shelly relay
+            if (activeScene.lighting) {
+                sendShellyLighting(activeScene.lighting);
+            }
+
+            // Dispatch consolidated LOAD_SCENE payload through WebSockets
+            sendCommand({
+                type: 'LOAD_SCENE',
+                scene: activeScene
+            });
+        }
+
+        function updateVolume(target, val) {
+            sendCommand({ type: 'SET_VOLUME', target: target, volume: parseFloat(val) });
+        }
+
+        connectWebSocket();
+        loadScenes();
+    </script>
+</body>
+</html>

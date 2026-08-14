@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>D&D Scene Builder</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@600;700&family=Segoe+UI&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-dark: #0d0a08;
+            --card-bg: #1a1410;
+            --card-border: #4a3828;
+            --gold-accent: #d4af37;
+            --gold-hover: #f3e5ab;
+            --crimson: #7a1515;
+            --crimson-hover: #a31c1c;
+            --emerald: #1c5e3b;
+            --emerald-hover: #278553;
+            --text-light: #e8d8c8;
+            --text-muted: #a08c78;
+        }
+
+        body { 
+            font-family: 'Segoe UI', system-ui, sans-serif; 
+            background: var(--bg-dark); 
+            background-image: radial-gradient(circle at center, #1f1712 0%, #0d0a08 100%);
+            color: var(--text-light); 
+            padding: 20px; 
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        h1 { 
+            font-family: 'Cinzel Decorative', serif; 
+            color: var(--gold-accent); 
+            text-align: center;
+            margin-bottom: 25px;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.8), 0 0 12px rgba(212, 175, 55, 0.3);
+            letter-spacing: 1px;
+        }
+
+        h2, h3 { 
+            font-family: 'Cinzel', serif; 
+            color: var(--gold-accent); 
+            margin-top: 0; 
+            border-bottom: 1px solid var(--card-border); 
+            padding-bottom: 8px; 
+            letter-spacing: 0.5px;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            gap: 20px;
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 18px;
+            border-radius: 6px;
+            border: 1px solid var(--card-border);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.6), inset 0 0 10px rgba(0,0,0,0.5);
+            margin-bottom: 20px;
+        }
+
+        label { 
+            display: block; 
+            margin: 10px 0 4px; 
+            font-size: 0.85em; 
+            color: var(--text-muted); 
+            font-family: 'Cinzel', serif;
+            text-transform: uppercase;
+        }
+
+        input[type="text"], input[type="number"], select {
+            width: 100%;
+            padding: 9px;
+            background: #110d0a;
+            border: 1px solid var(--card-border);
+            color: var(--text-light);
+            border-radius: 4px;
+            box-sizing: border-box;
+            outline: none;
+            transition: border 0.2s, box-shadow 0.2s;
+        }
+
+        input[type="text"]:focus, select:focus {
+            border-color: var(--gold-accent);
+            box-shadow: 0 0 6px rgba(212, 175, 55, 0.4);
+        }
+
+        .btn {
+            font-family: 'Cinzel', serif;
+            font-weight: 600;
+            background: #281d16;
+            color: var(--gold-accent);
+            border: 1px solid var(--gold-accent);
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            margin-top: 10px;
+            width: 100%;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn:hover { 
+            background: var(--gold-accent); 
+            color: #0d0a08; 
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+        }
+
+        .btn-green { 
+            background: #12301f;
+            border-color: var(--emerald); 
+            color: #4ade80; 
+        }
+
+        .btn-green:hover { 
+            background: var(--emerald-hover); 
+            color: #fff; 
+            box-shadow: 0 0 10px rgba(39, 133, 83, 0.6);
+        }
+
+        .btn-save { 
+            background: var(--crimson); 
+            color: #fce7f3; 
+            border: 1px solid var(--gold-accent); 
+            font-size: 15px; 
+            box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+        }
+
+        .btn-save:hover { 
+            background: var(--crimson-hover); 
+            color: #fff; 
+            box-shadow: 0 0 12px rgba(163, 28, 28, 0.7);
+        }
+
+        .btn-red { 
+            border-color: var(--crimson); 
+            color: #f87171; 
+            background: #240c0c;
+        }
+
+        .btn-red:hover { 
+            background: var(--crimson); 
+            color: #fff; 
+        }
+
+        .scene-list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: #120e0b;
+            border-radius: 4px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            font-family: 'Cinzel', serif;
+            transition: all 0.2s ease;
+        }
+
+        .scene-list-item:hover {
+            border-color: var(--card-border);
+            background: #1c1510;
+        }
+
+        .scene-list-item.active { 
+            border-color: var(--gold-accent); 
+            background: #2d2117; 
+            box-shadow: inset 2px 0 0 var(--gold-accent);
+        }
+
+        .reorder-btns {
+            display: flex;
+            gap: 4px;
+        }
+
+        .btn-arrow {
+            background: #110d0a;
+            color: var(--text-muted);
+            border: 1px solid var(--card-border);
+            padding: 3px 6px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 11px;
+            line-height: 1;
+        }
+
+        .btn-arrow:hover { 
+            background: var(--gold-accent); 
+            color: #000; 
+            border-color: var(--gold-accent); 
+        }
+
+        .item-tag {
+            font-size: 0.7em;
+            padding: 3px 7px;
+            border-radius: 3px;
+            margin-right: 8px;
+            font-family: 'Cinzel', serif;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+        }
+        .tag-music { background: #065f46; color: #a7f3d0; border: 1px solid #10b981; }
+        .tag-room { background: #1e3a8a; color: #93c5fd; border: 1px solid #3b82f6; }
+        .tag-audio { background: #581c87; color: #e9d5ff; border: 1px solid #a855f7; }
+        .tag-visual { background: #78350f; color: #fde68a; border: 1px solid #f59e0b; }
+        .tag-sfx { background: #7f1d1d; color: #fca5a5; border: 1px solid #ef4444; }
+
+        .media-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: #110d0a;
+            margin-bottom: 6px;
+            border-radius: 4px;
+            border: 1px solid #281d16;
+        }
+
+        .light-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 25px;
+            border-bottom: 1px solid var(--card-border);
+            padding-bottom: 8px;
+        }
+
+        .light-header h3 {
+            border-bottom: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-family: 'Cinzel', serif;
+            font-size: 0.85em;
+            color: var(--gold-accent);
+        }
+
+        .toggle-container input {
+            accent-color: var(--gold-accent);
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .light-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+            background: #110d0a;
+            padding: 12px;
+            border-radius: 4px;
+            border: 1px solid var(--card-border);
+            margin-top: 10px;
+            transition: opacity 0.2s ease;
+        }
+
+        .light-grid.disabled {
+            opacity: 0.35;
+            pointer-events: none;
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            background: #0d0a08;
+            color: #4ade80;
+            border: 1px solid var(--card-border);
+            border-radius: 4px;
+            padding: 10px;
+            font-family: monospace;
+            box-sizing: border-box;
+        }
+
+        .status-msg {
+            margin-top: 8px;
+            font-size: 0.85em;
+            text-align: center;
+            font-family: 'Cinzel', serif;
+        }
+
+        /* SFX Multi-Select Styles */
+        .sfx-checklist {
+            background: #110d0a;
+            border: 1px solid var(--card-border);
+            border-radius: 4px;
+            padding: 10px;
+            max-height: 220px;
+            overflow-y: auto;
+            margin-top: 8px;
+        }
+
+        .sfx-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 8px;
+            border-bottom: 1px solid #1c1510;
+            gap: 12px;
+        }
+
+        .sfx-item:last-child {
+            border-bottom: none;
+        }
+
+        .sfx-item label {
+            margin: 0;
+            cursor: pointer;
+            text-transform: none;
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-grow: 1;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            font-size: 0.9em;
+        }
+
+        .sfx-item input[type="checkbox"] {
+            accent-color: var(--crimson);
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .sfx-vol-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 160px;
+        }
+
+        .sfx-vol-container input[type="range"] {
+            flex-grow: 1;
+            accent-color: var(--gold-accent);
+        }
+
+        .sfx-vol-val {
+            font-size: 0.75em;
+            color: var(--text-muted);
+            width: 32px;
+            text-align: right;
+            font-family: monospace;
+        }
+
+        .btn-sfx-preview {
+            background: #240c0c;
+            border: 1px solid var(--crimson, #7a1515);
+            color: #f87171;
+            border-radius: 4px;
+            padding: 3px 8px;
+            cursor: pointer;
+            font-size: 13px;
+            margin-left: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-sfx-preview:hover {
+            background: var(--crimson, #7a1515);
+            color: #ffffff;
+            box-shadow: 0 0 8px rgba(122, 21, 21, 0.7);
+        }
+    </style>
+</head>
+<body>
+
+    <h1>⚔️ D&D Scene Campaign Builder ⚔️</h1>
+
+    <div class="layout">
+        <!-- Sidebar -->
+        <div>
+            <div class="card">
+                <h2>Grimoire Save</h2>
+                <button class="btn btn-save" onclick="saveDirectToServer()">&#128190; Save Campaign to Server</button>
+                <div id="saveStatus" class="status-msg"></div>
+            </div>
+
+            <div class="card">
+                <h2>Campaign Scenes</h2>
+                <div id="scenesContainer"></div>
+                <button class="btn btn-green" onclick="addNewScene()">+ Add New Scene</button>
+            </div>
+
+            <div class="card">
+                <h2>Manual JSON Import</h2>
+                <textarea id="jsonOutput" placeholder="Paste JSON here..."></textarea>
+                <button class="btn" onclick="importJson()">Load JSON from Textarea</button>
+            </div>
+        </div>
+
+        <!-- Main Panel -->
+        <div>
+            <div class="card" id="editorCard" style="display: none;">
+                <h2>Edit Scene: <span id="editingSceneTitle" style="color: #fff;"></span></h2>
+
+                <label>Scene Title</label>
+                <input type="text" id="sceneTitleInput" oninput="updateSceneTitle(this.value)">
+
+                <!-- Shelly Lighting Panel -->
+                <div class="light-header">
+                    <h3>💡 Ceiling Light Ambience (Shelly RGBW2)</h3>
+                    <label class="toggle-container">
+                        <input type="checkbox" id="lightEnableToggle" onchange="toggleLightingControls(this.checked)">
+                        Enable Scene Lighting
+                    </label>
+                </div>
+
+                <div class="light-grid" id="lightGrid">
+                    <div>
+                        <label>Red (0-255)</label>
+                        <input type="number" id="lightRed" min="0" max="255" value="255" onchange="updateLighting()">
+                    </div>
+                    <div>
+                        <label>Green (0-255)</label>
+                        <input type="number" id="lightGreen" min="0" max="255" value="120" onchange="updateLighting()">
+                    </div>
+                    <div>
+                        <label>Blue (0-255)</label>
+                        <input type="number" id="lightBlue" min="0" max="255" value="20" onchange="updateLighting()">
+                    </div>
+                    <div>
+                        <label>White (0-255)</label>
+                        <input type="number" id="lightWhite" min="0" max="255" value="0" onchange="updateLighting()">
+                    </div>
+                    <div>
+                        <label>Brightness (0-100%)</label>
+                        <input type="number" id="lightGain" min="0" max="100" value="80" onchange="updateLighting()">
+                    </div>
+                    <div>
+                        <label>Effect</label>
+                        <select id="lightEffect" onchange="updateLighting()">
+                            <option value="0">Off (Solid)</option>
+                            <option value="1">Meteor</option>
+                            <option value="2">Color Change</option>
+                            <option value="3">Flash</option>
+                            <option value="4">Breath</option>
+                            <option value="5">Red/Green Flash</option>
+                            <option value="6">Sunrise</option>
+                        </select>
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 25px;">Add Primary Scene Element</h3>
+<div style="display: grid; grid-template-columns: 1fr 1.2fr 2fr auto 1fr; gap: 8px; align-items: end;">
+    <div>
+        <label>Category</label>
+        <select id="mediaType" onchange="handleCategoryChange()">
+            <option value="music">Background Music (/music)</option>
+            <option value="audio">Ambient Audio (/audio)</option>
+            <option value="rooms">Room Image (/images)</option>
+            <option value="visuals">Window Visual (/movie)</option>
+        </select>
+    </div>
+    <div>
+        <label>Display Name</label>
+        <input type="text" id="mediaName" placeholder="e.g. Tavern Melodies">
+    </div>
+    <div>
+        <label>Select / Search File</label>
+        <input type="text" id="mediaUrl" list="mediaFilesList" placeholder="Type to search files..." oninput="autoFillName(this.value)">
+        <datalist id="mediaFilesList"></datalist>
+    </div>
+    <div>
+        <button type="button" class="btn-sfx-preview" style="height: 38px; width: 38px; padding: 0; margin: 0;" title="Preview selected audio" onclick="previewAudioLocally(document.getElementById('mediaUrl').value, event)">
+            🎧
+        </button>
+    </div>
+    <div>
+        <button class="btn btn-green" style="margin: 0; height: 38px;" onclick="addMediaToScene()">Add Element</button>
+    </div>
+</div>
+
+                <!-- Multi-SFX Manager Panel -->
+                <h3 style="margin-top: 25px;">🔊 Sound Effects Checklist (Multi-Select)</h3>
+                <div id="sfxChecklistContainer" class="sfx-checklist">
+                    <p style="color:var(--text-muted); font-style:italic;">Scanning SFX files...</p>
+                </div>
+
+                <h3 style="margin-top: 25px;">Configured Elements</h3>
+                <div id="mediaItemsContainer"></div>
+
+                <button class="btn btn-red" onclick="deleteCurrentScene()" style="width: auto; margin-top: 25px;">Banish This Scene</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let scenes = [];
+        let activeIndex = -1;
+        let scannedMedia = { music: [], audio: [], sfx: [], rooms: [], visuals: [] };
+        let currentShellyIp = "192.168.1.100";
+
+        async function scanMediaFiles() {
+            try {
+                const res = await fetch('scan_media.php');
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.status === 'success') {
+                        scannedMedia = data.media;
+                        populateMediaDatalist();
+                        renderSfxChecklist();
+                    }
+                }
+            } catch (e) {
+                console.log("Could not fetch scanned media files.");
+            }
+        }
+
+        function populateMediaDatalist() {
+            const currentCategory = document.getElementById('mediaType').value;
+            const datalist = document.getElementById('mediaFilesList');
+            datalist.innerHTML = '';
+
+            const files = scannedMedia[currentCategory] || [];
+            files.forEach(file => {
+                const option = document.createElement('option');
+                option.value = file.url;
+                option.label = `${file.name} (${file.filename})`;
+                datalist.appendChild(option);
+            });
+        }
+
+        function handleCategoryChange() {
+            document.getElementById('mediaUrl').value = '';
+            populateMediaDatalist();
+        }
+
+        function autoFillName(selectedUrl) {
+            const cleanUrl = selectedUrl.replace(/\\/g, '');
+            const nameInput = document.getElementById('mediaName');
+            
+            const currentCategory = document.getElementById('mediaType').value;
+            const files = scannedMedia[currentCategory] || [];
+            
+            const matched = files.find(f => f.url.replace(/\\/g, '') === cleanUrl);
+            if (matched && nameInput.value.trim() === '') {
+                nameInput.value = matched.name;
+            }
+        }
+
+        async function loadInitialData() {
+            await scanMediaFiles();
+            try {
+                const res = await fetch('scenes.json');
+                if (res.ok) {
+                    const data = await res.json();
+                    
+                    if (Array.isArray(data)) {
+                        scenes = data;
+                    } else {
+                        scenes = data.scenes || [];
+                        currentShellyIp = data.shellyIp || "192.168.1.100";
+                    }
+
+                    scenes.forEach(s => {
+                        if (!s.music) s.music = [];
+                        if (!s.rooms) s.rooms = [];
+                        if (!s.audio) s.audio = [];
+                        if (!s.visuals) s.visuals = [];
+                        if (!s.sfx) s.sfx = [];
+                        if (!s.lighting) {
+                            s.lighting = { enabled: true, red: 255, green: 120, blue: 20, white: 0, gain: 80, effect: 0 };
+                        } else if (s.lighting.enabled === undefined) {
+                            s.lighting.enabled = true;
+                        }
+                    });
+
+                    if (scenes.length > 0) activeIndex = 0;
+                    renderSidebar();
+                    renderEditor();
+                }
+            } catch (e) {
+                console.log("No existing scenes.json found, starting fresh.");
+            }
+        }
+
+        async function saveDirectToServer() {
+            const statusDiv = document.getElementById('saveStatus');
+            statusDiv.style.color = 'var(--gold-accent)';
+            statusDiv.textContent = 'Recording to Grimoire...';
+
+            const payload = {
+                shellyIp: currentShellyIp,
+                scenes: scenes
+            };
+
+            try {
+                const res = await fetch('save_scenes.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await res.json();
+
+                if (res.ok && data.status === 'success') {
+                    statusDiv.style.color = '#4ade80';
+                    statusDiv.textContent = 'Saved! Backup archived in /backups';
+                } else {
+                    statusDiv.style.color = '#f87171';
+                    statusDiv.textContent = 'Error: ' + (data.message || 'Failed to save');
+                }
+            } catch (err) {
+                statusDiv.style.color = '#f87171';
+                statusDiv.textContent = 'Failed to connect to save_scenes.php';
+            }
+        }
+
+        function moveScene(index, direction, event) {
+            event.stopPropagation();
+            
+            const targetIndex = index + direction;
+            if (targetIndex < 0 || targetIndex >= scenes.length) return;
+
+            const temp = scenes[index];
+            scenes[index] = scenes[targetIndex];
+            scenes[targetIndex] = temp;
+
+            if (activeIndex === index) {
+                activeIndex = targetIndex;
+            } else if (activeIndex === targetIndex) {
+                activeIndex = index;
+            }
+
+            renderSidebar();
+        }
+
+        function renderSidebar() {
+            const container = document.getElementById('scenesContainer');
+            container.innerHTML = '';
+
+            scenes.forEach((scene, index) => {
+                const div = document.createElement('div');
+                div.className = `scene-list-item ${index === activeIndex ? 'active' : ''}`;
+                
+                div.innerHTML = `
+                    <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${scene.title || 'Untitled Scene'}</span>
+                    <div class="reorder-btns">
+                        <button class="btn-arrow" title="Move Up" onclick="moveScene(${index}, -1, event)" ${index === 0 ? 'disabled style="opacity:0.2;"' : ''}>&#9650;</button>
+                        <button class="btn-arrow" title="Move Down" onclick="moveScene(${index}, 1, event)" ${index === scenes.length - 1 ? 'disabled style="opacity:0.2;"' : ''}>&#9660;</button>
+                    </div>
+                `;
+
+                div.onclick = () => {
+                    activeIndex = index;
+                    renderSidebar();
+                    renderEditor();
+                };
+                container.appendChild(div);
+            });
+        }
+
+        function addNewScene() {
+            const newScene = {
+                id: "scene_" + Date.now(),
+                title: "New Scene " + (scenes.length + 1),
+                lighting: { enabled: true, red: 255, green: 120, blue: 20, white: 0, gain: 80, effect: 0 },
+                music: [],
+                rooms: [],
+                audio: [],
+                visuals: [],
+                sfx: []
+            };
+            scenes.push(newScene);
+            activeIndex = scenes.length - 1;
+            renderSidebar();
+            renderEditor();
+        }
+
+        function renderEditor() {
+            const editorCard = document.getElementById('editorCard');
+            if (activeIndex < 0 || activeIndex >= scenes.length) {
+                editorCard.style.display = 'none';
+                return;
+            }
+
+            editorCard.style.display = 'block';
+            const scene = scenes[activeIndex];
+
+            document.getElementById('editingSceneTitle').textContent = scene.title;
+            document.getElementById('sceneTitleInput').value = scene.title;
+
+            // Load Lighting inputs
+            const light = scene.lighting || { enabled: true, red: 255, green: 120, blue: 20, white: 0, gain: 80, effect: 0 };
+            const isEnabled = light.enabled !== false;
+            
+            document.getElementById('lightEnableToggle').checked = isEnabled;
+            document.getElementById('lightGrid').classList.toggle('disabled', !isEnabled);
+
+            document.getElementById('lightRed').value = light.red !== undefined ? light.red : 255;
+            document.getElementById('lightGreen').value = light.green !== undefined ? light.green : 120;
+            document.getElementById('lightBlue').value = light.blue !== undefined ? light.blue : 20;
+            document.getElementById('lightWhite').value = light.white !== undefined ? light.white : 0;
+            document.getElementById('lightGain').value = light.gain !== undefined ? light.gain : 80;
+            document.getElementById('lightEffect').value = light.effect !== undefined ? light.effect : 0;
+
+            renderSfxChecklist();
+            renderMediaItems();
+        }
+
+        function toggleLightingControls(enabled) {
+            document.getElementById('lightGrid').classList.toggle('disabled', !enabled);
+            updateLighting();
+        }
+
+        function updateSceneTitle(value) {
+            if (activeIndex >= 0) {
+                scenes[activeIndex].title = value;
+                document.getElementById('editingSceneTitle').textContent = value;
+                renderSidebar();
+            }
+        }
+
+        function updateLighting() {
+            if (activeIndex < 0) return;
+            scenes[activeIndex].lighting = {
+                enabled: document.getElementById('lightEnableToggle').checked,
+                red: parseInt(document.getElementById('lightRed').value) || 0,
+                green: parseInt(document.getElementById('lightGreen').value) || 0,
+                blue: parseInt(document.getElementById('lightBlue').value) || 0,
+                white: parseInt(document.getElementById('lightWhite').value) || 0,
+                gain: parseInt(document.getElementById('lightGain').value) || 0,
+                effect: parseInt(document.getElementById('lightEffect').value) || 0
+            };
+        }
+
+        // Track currently playing preview to avoid overlapping audio
+        let previewAudioInstance = null;
+
+        function previewAudioLocally(url, event) {
+            if (event) event.stopPropagation(); // Prevents accidental checkbox toggles
+
+            const cleanUrl = url.replace(/\\/g, '');
+
+            // Toggle off if clicking the currently playing audio
+            if (previewAudioInstance && previewAudioInstance.src === new URL(cleanUrl, window.location.href).href && !previewAudioInstance.paused) {
+                previewAudioInstance.pause();
+                previewAudioInstance.currentTime = 0;
+                return;
+            }
+
+            // Stop any existing playback
+            if (previewAudioInstance) {
+                previewAudioInstance.pause();
+                previewAudioInstance.currentTime = 0;
+            }
+
+            // Play new audio preview locally
+            previewAudioInstance = new Audio(cleanUrl);
+            previewAudioInstance.play().catch(err => console.error("Audio preview error:", err));
+        }
+
+        function renderSfxChecklist() {
+            const container = document.getElementById('sfxChecklistContainer');
+            if (activeIndex < 0) return;
+
+            const sfxFiles = scannedMedia.sfx || [];
+            if (sfxFiles.length === 0) {
+                container.innerHTML = '<p style="color:var(--text-muted); font-style:italic;">No SFX files discovered on server.</p>';
+                return;
+            }
+
+            container.innerHTML = '';
+            const currentSfx = scenes[activeIndex].sfx || [];
+
+            sfxFiles.forEach((file, index) => {
+                const cleanFileUrl = file.url.replace(/\\/g, '');
+                const activeMatch = currentSfx.find(s => s.url.replace(/\\/g, '') === cleanFileUrl);
+                const isChecked = !!activeMatch;
+                const volume = activeMatch ? (activeMatch.volume !== undefined ? activeMatch.volume : 1.0) : 1.0;
+
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'sfx-item';
+
+                itemDiv.innerHTML = `
+                    <div class="sfx-item-header" style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; flex: 1;">
+                            <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleSfx('${file.name}', '${file.url}', this.checked)">
+                            <span>${file.name}</span>
+                        </label>
+                        <button type="button" class="btn-sfx-preview" title="Preview sound effect" onclick="previewAudioLocally('${file.url}', event)">
+                            🎧
+                        </button>
+                    </div>
+                    ${isChecked ? `
+                        <div class="sfx-vol-container">
+                            <input type="range" min="0" max="1" step="0.05" value="${volume}" oninput="updateSfxVolume('${file.url}', this.value, 'sfx-vol-${index}')">
+                            <span id="sfx-vol-${index}" class="sfx-vol-val">${Math.round(volume * 100)}%</span>
+                        </div>
+                    ` : ''}
+                `;
+
+                container.appendChild(itemDiv);
+            });
+        }
+
+        function toggleSfx(name, url, isChecked) {
+            if (activeIndex < 0) return;
+            if (!scenes[activeIndex].sfx) scenes[activeIndex].sfx = [];
+
+            const cleanUrl = url.replace(/\\/g, '');
+
+            if (isChecked) {
+                const exists = scenes[activeIndex].sfx.some(s => s.url.replace(/\\/g, '') === cleanUrl);
+                if (!exists) {
+                    scenes[activeIndex].sfx.push({ name, url, volume: 1.0 });
+                }
+            } else {
+                scenes[activeIndex].sfx = scenes[activeIndex].sfx.filter(s => s.url.replace(/\\/g, '') !== cleanUrl);
+            }
+
+            renderSfxChecklist();
+            renderMediaItems();
+        }
+
+        function updateSfxVolume(url, value, labelId) {
+            if (activeIndex < 0) return;
+            const cleanUrl = url.replace(/\\/g, '');
+            const item = scenes[activeIndex].sfx.find(s => s.url.replace(/\\/g, '') === cleanUrl);
+
+            if (item) {
+                item.volume = parseFloat(value);
+                const label = document.getElementById(labelId);
+                if (label) label.textContent = `${Math.round(value * 100)}%`;
+            }
+        }
+
+        function addMediaToScene() {
+            if (activeIndex < 0) return;
+
+            const type = document.getElementById('mediaType').value;
+            const name = document.getElementById('mediaName').value.trim();
+            let url = document.getElementById('mediaUrl').value.trim();
+            url = url.replace(/\\/g, '');
+
+            if (!name || !url) {
+                alert("Please enter both a Name and File Path.");
+                return;
+            }
+
+            if (!scenes[activeIndex][type]) {
+                scenes[activeIndex][type] = [];
+            }
+
+            scenes[activeIndex][type].push({ name, url });
+
+            document.getElementById('mediaName').value = '';
+            document.getElementById('mediaUrl').value = '';
+
+            renderMediaItems();
+            if (type === 'sfx') {
+                renderSfxChecklist();
+            }
+        }
+
+        function removeMediaItem(type, index) {
+            scenes[activeIndex][type].splice(index, 1);
+            if (type === 'sfx') {
+                renderSfxChecklist();
+            }
+            renderMediaItems();
+        }
+
+        function renderMediaItems() {
+            const container = document.getElementById('mediaItemsContainer');
+            container.innerHTML = '';
+            if (activeIndex < 0 || !scenes[activeIndex]) return;
+
+            const scene = scenes[activeIndex];
+
+            const categories = [
+                { key: 'music', label: 'MUSIC', tagClass: 'tag-music' },
+                { key: 'rooms', label: 'ROOM', tagClass: 'tag-room' },
+                { key: 'audio', label: 'AUDIO', tagClass: 'tag-audio' },
+                { key: 'visuals', label: 'VISUAL', tagClass: 'tag-visual' },
+                { key: 'sfx', label: 'SFX', tagClass: 'tag-sfx' }
+            ];
+
+            categories.forEach(cat => {
+                const items = scene[cat.key] || [];
+                items.forEach((item, idx) => {
+                    const row = document.createElement('div');
+                    row.className = 'media-row';
+                    
+                    let volText = '';
+                    if (cat.key === 'sfx' && item.volume !== undefined) {
+                        volText = `<small style="color:var(--gold-accent); margin-left:8px;">[Vol: ${Math.round(item.volume * 100)}%]</small>`;
+                    }
+
+                    const isAudio = ['music', 'audio', 'sfx'].includes(cat.key);
+                    const previewBtn = isAudio 
+                        ? `<button type="button" class="btn-sfx-preview" title="Preview audio track" onclick="previewAudioLocally('${item.url}', event)">🎧</button>` 
+                        : '';
+
+                    row.innerHTML = `
+                        <div>
+                            <span class="item-tag ${cat.tagClass}">${cat.label}</span>
+                            <strong>${item.name}</strong> 
+                            ${volText}
+                            <small style="color:var(--text-muted); margin-left:8px;">(${item.url})</small>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 6px;">
+                            ${previewBtn}
+                            <button class="btn btn-red" style="width:auto; padding:4px 8px; margin:0;" onclick="removeMediaItem('${cat.key}', ${idx})">Remove</button>
+                        </div>
+                    `;
+                    container.appendChild(row);
+                });
+            });
+
+            if (container.innerHTML === '') {
+                container.innerHTML = '<p style="color:var(--text-muted); font-style:italic;">No media elements bound to this scene yet.</p>';
+            }
+        }
+
+        function deleteCurrentScene() {
+            if (activeIndex < 0) return;
+            const title = scenes[activeIndex].title || "this scene";
+            if (confirm(`Are you sure you wish to banish "${title}"?`)) {
+                scenes.splice(activeIndex, 1);
+                activeIndex = scenes.length > 0 ? Math.min(activeIndex, scenes.length - 1) : -1;
+                renderSidebar();
+                renderEditor();
+            }
+        }
+
+        function importJson() {
+            try {
+                const str = document.getElementById('jsonOutput').value;
+                scenes = JSON.parse(str);
+                
+                scenes.forEach(s => {
+                    if (!s.music) s.music = [];
+                    if (!s.rooms) s.rooms = [];
+                    if (!s.audio) s.audio = [];
+                    if (!s.visuals) s.visuals = [];
+                    if (!s.sfx) s.sfx = [];
+                    if (!s.lighting) {
+                        s.lighting = { enabled: true, red: 255, green: 120, blue: 20, white: 0, gain: 80, effect: 0 };
+                    } else if (s.lighting.enabled === undefined) {
+                        s.lighting.enabled = true;
+                    }
+                });
+
+                activeIndex = scenes.length > 0 ? 0 : -1;
+                renderSidebar();
+                renderEditor();
+                alert("Imported successfully!");
+            } catch (e) {
+                alert("Invalid JSON data!");
+            }
+        }
+
+        loadInitialData();
+    </script>
+</body>
+</html>

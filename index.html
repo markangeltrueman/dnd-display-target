@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>D&D Player View Display</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@600&display=swap" rel="stylesheet">
+
+  <style>
+    body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: black; }
+    
+    /* Layer 1: Moving Background Video */
+    #bg-video {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      object-fit: cover;
+      z-index: 1;
+    }
+    
+    /* Layer 2: Static Room Overlay with Transparent Windows */
+    #room-overlay {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      object-fit: cover;
+      z-index: 2;
+      pointer-events: none;
+      will-change: transform;
+      transform-origin: center center;
+    }
+
+    /* Start Screen Overlay styled to match D&D aesthetic */
+    #start-overlay {
+      position: fixed; 
+      top: 0; left: 0; 
+      width: 100%; height: 100%; 
+      z-index: 999; 
+      background: radial-gradient(circle at center, rgba(31,23,18,0.95) 0%, rgba(13,10,8,0.98) 100%);
+      color: #e8d8c8; 
+      display: flex; 
+      flex-direction: column;
+      align-items: center; 
+      justify-content: center; 
+      cursor: pointer;
+      text-align: center;
+      font-family: 'Cinzel', serif;
+    }
+
+    #start-overlay h1 {
+      font-family: 'Cinzel Decorative', serif;
+      color: #d4af37;
+      font-size: 2.5em;
+      margin-bottom: 10px;
+      text-shadow: 0 0 12px rgba(212, 175, 55, 0.4);
+    }
+
+    #start-overlay p {
+      color: #a08c78;
+      font-size: 1.1em;
+      letter-spacing: 1px;
+    }
+
+    .room-image-container {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: #000;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Layer 1: Background Video -->
+  <video id="bg-video" autoplay loop muted src="/DnD/movie/stars.mp4"></video>
+
+  <!-- Layer 2: Room Overlay Image -->
+  <div class="room-image-container">
+    <img id="room-overlay" src="/DnD/images/library.png" />
+  </div>
+  
+  <!-- Audio Channel 1: Background Music Track -->
+  <audio id="music-track" autoplay loop src="/DnD/music/TavernMelodies.mp3"></audio>
+
+  <!-- Audio Channel 2: Ambient Background SFX Track -->
+  <audio id="ambient-track" autoplay loop src="/DnD/audio/Vol.1-Pt.2/Library.mp3"></audio>
+
+  <!-- Audio Channel 3: Weather Loop Track -->
+  <audio id="weather-track" autoplay loop></audio>
+
+  <!-- D&D Themed Click Overlay to satisfy browser autoplay policy -->
+  <div id="start-overlay" onclick="startAudio()">
+    <h1>⚔️ Begin D&D Campaign Scene ⚔️</h1>
+    <p>Click anywhere to initiate video and audio feeds</p>
+  </div>
+
+  <script>
+    function startAudio() {
+      const music = document.getElementById('music-track');
+      const ambient = document.getElementById('ambient-track');
+
+      Promise.all([
+        music.play().catch(e => console.log("Music play pending load:", e)),
+        ambient.play().catch(e => console.log("Ambient play pending load:", e))
+      ]).finally(() => {
+        document.getElementById('start-overlay').style.display = 'none';
+      });
+    }
+
+    // Helper functions for updating media layers cleanly
+    function changeVideo(url) {
+      const bgVideo = document.getElementById('bg-video');
+      if (url) {
+        bgVideo.src = url;
+        bgVideo.play().catch(e => console.warn("Video playback warning:", e));
+      } else {
+        bgVideo.pause();
+        bgVideo.removeAttribute('src');
+      }
+    }
+
+    function changeRoom(url) {
+      const roomImg = document.getElementById('room-overlay');
+      if (url) {
+        roomImg.style.transition = 'opacity 0.5s ease-in-out';
+        roomImg.style.opacity = 0;
+        setTimeout(() => {
+          roomImg.src = url;
+          roomImg.onload = () => { roomImg.style.opacity = 1; };
+        }, 500);
+      } else {
+        roomImg.style.opacity = 0;
+      }
+    }
+
+    function changeMusic(url, volume) {
+      const music = document.getElementById('music-track');
+      if (url) {
+        music.src = url;
+        if (volume !== undefined) music.volume = parseFloat(volume);
+        music.play().catch(err => console.error("Music playback error:", err));
+      } else {
+        music.pause();
+        music.removeAttribute('src');
+      }
+    }
+
+    function changeAmbient(url, volume) {
+      const ambient = document.getElementById('ambient-track');
+      if (url) {
+        ambient.src = url;
+        if (volume !== undefined) ambient.volume = parseFloat(volume);
+        ambient.play().catch(err => console.error("Ambient playback error:", err));
+      } else {
+        ambient.pause();
+        ambient.removeAttribute('src');
+      }
+    }
+
+    function changeWeather(url, volume) {
+      const weather = document.getElementById('weather-track');
+      if (url) {
+        weather.src = url;
+        if (volume !== undefined) weather.volume = parseFloat(volume);
+        weather.play().catch(err => console.error("Weather playback error:", err));
+      } else {
+        weather.pause();
+        weather.removeAttribute('src');
+      }
+    }
+
+    // Set up WebSocket listener
+    const ws = new WebSocket('ws://127.0.0.1:8000');
+    
+    ws.onmessage = (event) => {
+      const command = JSON.parse(event.data);
+
+      // --- NEW: LOAD ENTIRE SCENE AT ONCE ---
+      if (command.type === 'LOAD_SCENE' && command.scene) {
+        const s = command.scene;
+
+        // 1. Room Image
+        if (s.rooms && s.rooms.length > 0) {
+          changeRoom(s.rooms[0].url);
+        } else {
+          changeRoom(null);
+        }
+
+        // 2. Background Video View
+        if (s.visuals && s.visuals.length > 0) {
+          changeVideo(s.visuals[0].url);
+        } else {
+          changeVideo(null);
+        }
+
+        // 3. Music Track
+        if (s.music && s.music.length > 0) {
+          changeMusic(s.music[0].url, s.music[0].volume);
+        } else {
+          changeMusic(null);
+        }
+
+        // 4. Ambient Track (Audio)
+        const ambientData = (s.audio && s.audio.length > 0) ? s.audio[0] : null;
+        if (ambientData) {
+          changeAmbient(ambientData.url, ambientData.volume);
+        } else {
+          changeAmbient(null);
+        }
+
+        // 5. 🌧️ Weather Track
+        const weatherData = (s.weather && s.weather.length > 0) ? s.weather[0] : null;
+        if (weatherData) {
+          changeWeather(weatherData.url, weatherData.volume);
+        } else {
+          changeWeather(null);
+        }
+      }
+
+      // --- INDIVIDUAL MANUAL OVERRIDES ---
+      if (command.type === 'CHANGE_VIDEO') {
+        changeVideo(command.url);
+      }
+      
+      if (command.type === 'CHANGE_ROOM') {
+        changeRoom(command.url);
+      }
+      
+      if (command.type === 'CHANGE_MUSIC') {
+        changeMusic(command.url, command.volume);
+      }
+
+      if (command.type === 'CHANGE_AUDIO' || command.type === 'CHANGE_AMBIENT') {
+        changeAmbient(command.url, command.volume);
+      }
+
+      if (command.type === 'PLAY_SFX') {
+        const sfx = new Audio(command.url);
+        sfx.volume = command.volume !== undefined ? parseFloat(command.volume) : 1.0; 
+        sfx.play().catch(err => console.error("SFX playback error:", err));
+      }
+
+      // --- WEATHER CONTROL HANDLERS ---
+      if (command.type === 'CHANGE_WEATHER') {
+        changeWeather(command.url, command.volume);
+      }
+      // --- REAL-TIME VOLUME CONTROL ---
+      if (command.type === 'SET_VOLUME') {
+        const vol = parseFloat(command.volume);
+        const targetType = command.mediaType || command.target;
+
+        if (targetType === 'bg_music' || targetType === 'music') {
+          document.getElementById('music-track').volume = vol;
+        }
+        if (targetType === 'ambient_audio' || targetType === 'ambient' || targetType === 'audio') {
+          document.getElementById('ambient-track').volume = vol;
+        }
+        if (targetType === 'master') {
+          document.getElementById('music-track').volume = vol;
+          document.getElementById('ambient-track').volume = vol;
+        }
+      }
+    };
+  </script>
+
+  <!-- JS Ken Burns Dynamic Animation -->
+  <script>
+    const img = document.getElementById('room-overlay');
+    let current = { scale: 1.0, x: 0, y: 0 };
+    let target = { scale: 1.1, x: -2, y: -2 };
+
+    function randomRange(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+
+    function generateNewTarget() {
+      target.scale = randomRange(1.05, 1.25);
+      target.x = randomRange(-4, 4);
+      target.y = randomRange(-3, 3);
+      const nextShiftTime = randomRange(10000, 18000);
+      setTimeout(generateNewTarget, nextShiftTime);
+    }
+
+    function lerp(start, end, factor) {
+      return start + (end - start) * factor;
+    }
+
+    function animateKenBurns() {
+      const ease = 0.0008;
+      current.scale = lerp(current.scale, target.scale, ease);
+      current.x = lerp(current.x, target.x, ease);
+      current.y = lerp(current.y, target.y, ease);
+
+      img.style.transform = `scale(${current.scale}) translate(${current.x}%, ${current.y}%)`;
+      requestAnimationFrame(animateKenBurns);
+    }
+
+    generateNewTarget();
+    animateKenBurns();
+  </script>
+</body>
+</html>

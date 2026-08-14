@@ -1,0 +1,10 @@
+/audio/
+/backups/
+/images/
+/movie/
+/music/
+/node_modules/
+package-lock.json
+/sfx/
+/weather/
+scenes.json
