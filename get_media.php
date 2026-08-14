@@ -38,7 +38,7 @@ $response = [
     'music'   => getFiles('/music', ['mp3', 'ogg', 'wav']),
     'audio'   => getFiles('/audio', ['mp3', 'ogg', 'wav']),
     'visuals' => getFiles('/movie', ['mp4', 'webm']),
-    'sfx'     => getFiles('/sfx', ['mp3', 'ogg', 'wav']) // Added SFX folder
+    'sfx'     => getFiles('/sfx', ['mp3', 'ogg', 'wav']), // Added SFX folder
     'weather' => getFiles('/weather', ['mp3', 'ogg', 'wav']) 
 ];
 

@@ -8,3 +8,4 @@ package-lock.json
 /sfx/
 /weather/
 scenes.json
+.DS_Store
